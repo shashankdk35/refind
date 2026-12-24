@@ -24,9 +24,15 @@ function send(res, status, payload) {
 }
 
 function getBody(req) {
-  if (req.body && typeof req.body === "object") return req.body;
-  if (typeof req.body === "string") return JSON.parse(req.body);
-  return {};
+  let body = {};
+  if (req.body && typeof req.body === "object") body = req.body;
+  else if (typeof req.body === "string") body = JSON.parse(req.body);
+  if (Buffer.byteLength(JSON.stringify(body), "utf8") > MAX_BODY_BYTES) {
+    const error = new Error("Request body is too large. Maximum size is 100 KB.");
+    error.statusCode = 413;
+    throw error;
+  }
+  return body;
 }
 
 function safeItem(item) {
